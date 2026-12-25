@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "bluefile_b3": "b3:c4efcfe969110b11a917e7a139911660ab7faf8cb8ea2e3e7b1452afdd55a12d",
+  "manifest": {
+    "schema": 1,
+    "name": "tsukiawase",
+    "version": "0.1.0",
+    "needs": {
+      "gurafu": "^0.1.0",
+      "retsu": "^0.1.0"
+    },
+    "when": "anytime",
+    "sources": {},
+    "packages": [],
+    "runs": {},
+    "tools": [],
+    "checks": {},
+    "apps": {},
+    "catalog": null
+  },
+  "sources": {}
+}
