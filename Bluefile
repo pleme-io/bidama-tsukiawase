@@ -1,5 +1,7 @@
 package("bidama-tsukiawase", "0.1.0")
 
 packages("bidamas")
+packages("spec")
 catalog("bidamas/CATALOG.md")
 coverage("gen/test-beside.b")
+check("spec", "spec/check.b", %w[bidamas spec], {stage: :push})

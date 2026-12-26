@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:f6bd82c4d34e7085f1c30c8e043d51c8b23cf69aa4a5333190d2512a46b13497",
+  "bluefile_b3": "b3:82acbf312120fa2dc65bf52072a790057efdcc737fe197dfe81d9650ee917293",
   "manifest": {
     "schema": 1,
     "name": "bidama-tsukiawase",
@@ -9,11 +9,21 @@
     "when": "anytime",
     "sources": {},
     "packages": [
-      "bidamas"
+      "bidamas",
+      "spec"
     ],
     "runs": {},
     "tools": [],
-    "checks": {},
+    "checks": {
+      "spec": {
+        "file": "spec/check.b",
+        "inputs": [
+          "bidamas",
+          "spec"
+        ],
+        "stage": "push"
+      }
+    },
     "apps": {},
     "catalog": "bidamas/CATALOG.md",
     "coverage": "gen/test-beside.b"
