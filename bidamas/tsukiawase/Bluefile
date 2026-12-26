@@ -1,3 +1,4 @@
 package("tsukiawase", "0.1.0")
 needs("gurafu", "^0.1")
+needs("moji", "^0.1")
 needs("retsu", "^0.1")

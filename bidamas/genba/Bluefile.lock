@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "bluefile_b3": "b3:e35d485538260f7dd1d8dc928073e1936ad7a03e1e36f9e72d36cc1da6b596f3",
+  "manifest": {
+    "schema": 1,
+    "name": "genba",
+    "version": "0.1.0",
+    "needs": {
+      "junjo": "^0.1.0",
+      "moji": "^0.1.0",
+      "retsu": "^0.1.0",
+      "settei": "^0.1.0",
+      "tsukiawase": "^0.1.0"
+    },
+    "when": "anytime",
+    "sources": {},
+    "packages": [],
+    "runs": {},
+    "tools": [],
+    "checks": {},
+    "apps": {},
+    "catalog": null
+  },
+  "sources": {}
+}

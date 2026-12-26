@@ -7,7 +7,7 @@ with sentences: one for each place the two part, and an empty list when they
 agree. Neither side wins by itself, so a sentence is a question for whoever owns
 the project, never an edit.
 
-The words expect these shapes, and read nothing themselves:
+The words expect these shapes, and read nothing themselves; `genba` reads a checkout for them:
 
 - a layer is `{name:, parts:, hears:}`: the parts it owns, and the layers it may use besides itself
 - a promise is `{name:, says:}`: `name` is the test that holds it
@@ -19,7 +19,8 @@ The words expect these shapes, and read nothing themselves:
 """
 
 use("gurafu", %i[graph reachable])
-use("retsu", %i[find_first first flat_map is_empty rest size])
+use("moji", %i[after_first lines name_words trim])
+use("retsu", %i[find_first first flat_map is_empty last rest size])
 
 @doc """
 apart: what one side has and the other lacks, as sentences.
@@ -58,14 +59,92 @@ def after_each(text, mark)
 end
 
 @doc """
-tests_in: the names of the tests a source declares, as sentences. Blue's `test "..."`, and the function under a `#[test]` or a `#[tokio::test]` in Rust. A source of another kind declares none.
+quoted: the text a quote opens, up to the same quote again; nil when the text opens with none.
+
+    quoted("'it rains', () => {") #=> "it rains"
+    quoted("name, () => {") #=> nil
+"""
+def quoted(text)
+  mark = first(chars(text))
+  if member?(mark, ["\"", "'", "`"])
+    first(rest(split(text, mark)))
+  end
+end
+
+@doc """
+called: the sentences a source gives to a test word that starts a line: `it("..."`, `test '...'`, `t.Run("..."`.
+
+    called("  it('rains', () => {", ["it"]) #=> ["rains"]
+    called("  await('rains')", ["it"]) #=> []
+"""
+def called(text, words)
+  openings = flat_map(words, (w) -> ["#{w}(", "#{w} "])
+  flat_map(
+    map(trim, lines(text)),
+    fn(line)
+      filter(
+        (n) -> n != nil,
+        map(
+          (o) -> quoted(after_first(line, o)),
+          filter((o) -> starts_with?(line, o), openings)
+        )
+      )
+    end
+  )
+end
+
+@doc """
+named: the functions a source declares under a mark, each read as a sentence.
+
+    named("def test_it_rains(self):", "def test_") #=> ["it rains"]
+"""
+def named(text, mark)
+  map((t) -> sentence(first(split(t, "("))), after_each(text, mark))
+end
+
+@doc """
+go_sentence: a Go test's name after `Test`, as a sentence, in either way Go writes it.
+
+    go_sentence("ItRains") #=> "it rains"
+    go_sentence("_it_rains") #=> "it rains"
+    go_sentence("AnHTTPServerBoots") #=> "an httpserver boots"
+"""
+def go_sentence(name)
+  cs = chars(name)
+  capital = (c) -> c != nil and c != downcase(c)
+  spaced = map(
+    fn(i)
+      if capital(cs[i]) and i > 0 and not capital(cs[i - 1])
+        " #{cs[i]}"
+      else
+        cs[i]
+      end
+    end,
+    range(0, size(cs))
+  )
+  join(map(downcase, name_words(join(spaced, ""))), " ")
+end
+
+@doc """
+test_endings: the endings of the files `tests_in` can read.
+
+    member?(".go", test_endings) #=> true
+"""
+def test_endings()
+  %w[.b .rs .go .ts .tsx .js .mjs .py .rb .lua]
+end
+
+@doc """
+tests_in: the names of the tests a source declares, as sentences: Blue's `test "..."`, the function under a `#[test]` or a `#[tokio::test]` in Rust, Go's `func TestX` and `t.Run("..."`, `it` and `test` in TypeScript, JavaScript, Ruby and Lua, `def test_x` in Python and Ruby. A source of another kind declares none.
 
     tests_in("a.md", "it rains") #=> []
+    tests_in("a.go", "func TestItRains(t *testing.T) {") #=> ["it rains"]
 """
 def tests_in(path, text)
-  if ends_with?(path, ".b")
+  ending = ".#{last(split(path, "."))}"
+  if ending == ".b"
     map((t) -> first(split(t, "\"")), after_each(text, "test \""))
-  elsif ends_with?(path, ".rs")
+  elsif ending == ".rs"
     map(
       (t) -> sentence(first(split(first(after_each(t, "fn ")), "("))),
       filter(
@@ -73,6 +152,20 @@ def tests_in(path, text)
         append(after_each(text, "#[test]"), after_each(text, "#[tokio::test"))
       )
     )
+  elsif ending == ".go"
+    append(
+      map(
+        (t) -> go_sentence(first(split(t, "("))),
+        after_each(text, "func Test")
+      ),
+      called(text, ["t.Run"])
+    )
+  elsif member?(ending, %w[.ts .tsx .js .mjs .lua])
+    called(text, %w[it test])
+  elsif ending == ".py"
+    named(text, "def test_")
+  elsif ending == ".rb"
+    append(called(text, %w[it test]), named(text, "def test_"))
   else
     []
   end
@@ -308,6 +401,32 @@ test "blue's own tests are read by their sentence"
     "a.b",
     join_lines(["test \"it rains\"", "  assert 1 == 1"])
   ) == ["it rains"]
+end
+
+test "a test is read by the same sentence in every language"
+  sources = [
+    ["a.b", "test \"it rains\""],
+    ["a.rs", join_lines(["#[test]", "fn it_rains() {}"])],
+    ["a.go", "func TestItRains(t *testing.T) {"],
+    ["b.go", "func Test_it_rains(t *testing.T) {"],
+    ["c.go", "\tt.Run(\"it rains\", func(t *testing.T) {"],
+    ["a.ts", "  it('it rains', () => {"],
+    ["b.js", "test(`it rains`, async () => {"],
+    ["a.py", "def test_it_rains():"],
+    ["a.rb", "  it \"it rains\" do"],
+    ["b.rb", "  def test_it_rains()"],
+    ["a.lua", "  it(\"it rains\", function()"]
+  ]
+  assert map((s) -> tests_in(s[0], s[1]), sources) ==
+    map((_s) -> ["it rains"], sources)
+end
+
+test "a word that only ends like a test word declares no test"
+  assert tests_in(
+    "a.ts",
+    join_lines(["exit('it rains')", "await('it rains')"])
+  ) == []
+  assert tests_in("a.ts", "it(name, () => {") == []
 end
 
 test "a function that is no test holds nothing"

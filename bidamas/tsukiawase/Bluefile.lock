@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:c4efcfe969110b11a917e7a139911660ab7faf8cb8ea2e3e7b1452afdd55a12d",
+  "bluefile_b3": "b3:2cdffb62975f4c75577f249bf776c06cd9a8310de4b8b759bd1b50ebf04add84",
   "manifest": {
     "schema": 1,
     "name": "tsukiawase",
     "version": "0.1.0",
     "needs": {
       "gurafu": "^0.1.0",
+      "moji": "^0.1.0",
       "retsu": "^0.1.0"
     },
     "when": "anytime",

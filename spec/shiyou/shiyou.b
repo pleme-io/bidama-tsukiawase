@@ -30,6 +30,18 @@ def promises()
     {
       name: "a ring of states with no way to an end is found",
       says: "states that can never end are told"
+    },
+    {
+      name: "a test is read by the same sentence in every language",
+      says: "a promise may be held by a test in blue, Rust, Go, TypeScript, Python, Ruby or Lua"
+    },
+    {
+      name: "a checkout is read whole, and what was built or fetched is left out",
+      says: "the check of a project reads its own tests and nobody else's"
+    },
+    {
+      name: "a project that parts from its spec answers with status 1",
+      says: "a check that finds a difference fails"
     }
   ]
 end
