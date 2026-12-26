@@ -32,12 +32,12 @@ BLUE_PATH=bidamas blue test bidamas/tsukiawase/tsukiawase.b
 The locks and the catalogue are generated, never edited:
 
 ```
-blue lock . bidamas/*/
+blue lock . bidamas/*/ spec/shiyou
 nix flake lock
 nix run .#regen
 ```
 
-`bidamas/`, `heni/`, `gen/test-beside.baseline`, `Bluefile.lock` and `flake.lock` belong to this repository; every other file is rendered by repo-forge from this repository's `(defrepo bidama-tsukiawase ...)` row in pleme-io/repo-forge `repos.lisp`; `repo-forge check --catalog repos.lisp --only bidama-tsukiawase` says where it drifted.
+`bidamas/`, `heni/`, `spec/`, `gen/test-beside.baseline`, `Bluefile.lock` and `flake.lock` belong to this repository; every other file is rendered by repo-forge from this repository's `(defrepo bidama-tsukiawase ...)` row in pleme-io/repo-forge `repos.lisp`; `repo-forge check --catalog repos.lisp --only bidama-tsukiawase` says where it drifted.
 
 ## History
 
