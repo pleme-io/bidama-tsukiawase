@@ -20,6 +20,10 @@ def promises()
       says: "a debt a test already pays is told"
     },
     {
+      name: "what can be built now is named, the debt that opens the most first",
+      says: "whoever starts work is told which debts wait for nothing and how many wait behind each"
+    },
+    {
       name: "a part no layer owns may use nothing",
       says: "a part outside every layer is told when it uses another"
     },

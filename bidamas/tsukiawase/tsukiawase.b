@@ -19,8 +19,11 @@ The words expect these shapes, and read nothing themselves; `genba` reads a chec
 """
 
 use("gurafu", %i[graph reachable])
+use("junjo", [:sort_stable_by])
 use("moji", %i[after_first lines name_words trim])
 use("retsu", %i[find_first first flat_map is_empty last rest size])
+use("ronri", [:any])
+use("settei", [:merge])
 
 @doc """
 apart: what one side has and the other lacks, as sentences.
@@ -217,6 +220,34 @@ def disordered(owed)
     }
   end
   reduce(step, {seen: [], said: []}, owed)[:said]
+end
+
+@doc """
+opened_by: the debts that cannot be built before `name` is: those that wait for it, and those that wait for them. `owed` stands in building order.
+
+    opened_by([{name: "a", after: []}, {name: "b", after: ["a"]}, {name: "c", after: ["b"]}], "a") #=> ["b", "c"]
+"""
+def opened_by(owed, name)
+  step = fn(acc, o)
+    if any((n) -> n == name or member?(n, acc), o[:after] or [])
+      append(acc, [o[:name]])
+    else
+      acc
+    end
+  end
+  reduce(step, [], owed)
+end
+
+@doc """
+ready: the debts that can be built now, since nothing they wait for is still owed, the one that opens the most first. Each is the debt as written, with `opens:`, how many wait behind it.
+
+    map((o) -> o[:name], ready([{name: "a", after: []}, {name: "b", after: []}, {name: "c", after: ["b"]}])) #=> ["b", "a"]
+"""
+def ready(owed)
+  names = map((o) -> o[:name], owed)
+  free = filter((o) -> not any((n) -> member?(n, names), o[:after] or []), owed)
+  weighed = map((o) -> merge(o, {opens: size(opened_by(owed, o[:name]))}), free)
+  sort_stable_by((o) -> -o[:opens], weighed)
 end
 
 @doc """
@@ -489,6 +520,18 @@ test "a state with no limit and no way out is told twice"
   ]
   assert stuck(bare, [:gone]) ==
     ["state a has no time limit", "state a has no way out when time runs out"]
+end
+
+test "what can be built now is named, the debt that opens the most first"
+  owed = [
+    {name: "a", after: []},
+    {name: "b", after: ["long paid"]},
+    {name: "c", after: ["b"]},
+    {name: "d", after: ["c"]},
+    {name: "e", after: %w[a d]}
+  ]
+  assert map((o) -> [o[:name], o[:opens]], ready(owed)) == [["b", 3], ["a", 1]]
+  assert ready([]) == []
 end
 
 test "a verdict on what parts ends with the count"

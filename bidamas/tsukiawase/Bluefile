@@ -1,4 +1,7 @@
-package("tsukiawase", "0.1.0")
+package("tsukiawase", "0.1.1")
 needs("gurafu", "^0.1")
+needs("junjo", "^0.1")
 needs("moji", "^0.1")
 needs("retsu", "^0.1")
+needs("ronri", "^0.1")
+needs("settei", "^0.1")
